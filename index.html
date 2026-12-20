@@ -3,32 +3,48 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f8f8;color:#133841;font:17px/1.5 system-ui,sans-serif}main,header>div{max-width:980px;margin:auto;padding:20px}header{background:#08494f;color:white}header>div,.row,button,a{display:flex;align-items:center;gap:12px}header>div,.row{justify-content:space-between}h1,h2,p{margin:0}h1{font-size:clamp(21px,4vw,30px);letter-spacing:-.7px}h1 span{color:#8ce5cb}small{font-size:14px;color:#c5eae3}header button{border:1px solid #78b9b6;color:white;background:none;padding:10px 13px}input{width:100%;font:inherit;border:1px solid #bed3d4;border-radius:15px;padding:14px 18px;color:inherit;background:white}section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}h2{font-size:1.26rem;letter-spacing:-.45px;margin:26px 0 12px}button,a{appearance:none;cursor:pointer;font:inherit;font-weight:600;line-height:1.32;text-decoration:none;color:inherit;border:1px solid #dce8e7;border-radius:14px;padding:16px;background:white;text-align:left;overflow-wrap:anywhere;min-height:48px}section>*:after{content:'›';margin-left:auto;color:#337379;font-size:23px;font-weight:400}section>*:hover{border-color:teal;box-shadow:0 4px 12px #16374010}#start{grid-template-columns:1fr 1fr;margin-top:18px}#start button{background:#d6f1e9;border:none;min-height:98px;font-size:1.15rem}#start button+button{background:#e1ebfa;color:#233f69}a{background:#def1f1}footer{margin:30px 0;color:#52666e;font-size:15px}dialog{border:none;border-radius:22px;padding:24px;color:inherit;width:min(92vw,540px);max-height:85dvh}dialog::backdrop{background:#06272db3}dialog h2{margin:0}dialog p{margin:18px 0}dialog button{background:#08494f;color:white}li{margin:12px 0}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ce8c31}#empty{margin-top:20px}[hidden]{display:none!important}
 @media(max-width:720px){section{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}main,header>div{padding:16px}section>*{font-size:1rem;padding:13px 10px;gap:4px;hyphens:auto}#start button{font-size:1.06rem}h2{font-size:1.17rem}}@media(max-width:355px){section,#start{grid-template-columns:1fr}#start button{min-height:62px}}
-</style></head>
-<body><header><div><div><h1>Anästhesie <span>BOX</span></h1><small>Vorschau · Anästhesiepflege</small></div><button id="size" aria-label="Größere Schrift" aria-pressed="false">Aa +</button></div></header>
-<main><input id="query" type="search" aria-label="Themen suchen" placeholder="Fachbereich oder Thema suchen">
-<section id="start" aria-label="Einstieg"></section>
-<h2>Saal- und Pflegestandards 2027</h2><section id="rooms"></section>
-<h2>Medikamente &amp; Fachwissen</h2><section id="topics"></section>
-<p id="empty" role="status" hidden>Kein Treffer. Versuche einen kürzeren Suchbegriff.</p>
-<footer>Designvorschau · Interne Dokumente sind hier nicht hinterlegt. Für die klinische Arbeit gelten die freigegebenen SOPs.</footer></main>
-<dialog aria-labelledby="heading"><div class="row"><h2 id="heading"></h2><form method="dialog"><button aria-label="Schließen">×</button></form></div><p id="description"></p><ul></ul></dialog>
+details{background:white;border:1px solid #dce8e7;border-radius:14px;min-width:0}summary{cursor:pointer;padding:15px;overflow-wrap:anywhere;font-weight:600}details[open]{grid-column:1/-1}details a{margin:8px;background:#f3f8f8;font-weight:500}section{align-items:start}section>details:after{display:none}#start a{background:#d6f1e9;min-height:84px}#start a+a{background:#e1ebfa}section>a{background:white}#topics>a{background:#def1f1}#status{font-size:15px;color:#365961}label{display:block;color:#08494f;font-weight:600}input[type=file]{font-size:15px;padding:10px;margin:6px 0}section:empty{display:none}#query{margin-bottom:10px}details[open] summary{color:#086c70}#start:empty{display:none}a:focus-visible,summary:focus-visible{outline:3px solid orange}</style></head>
+<body><header><div><div><h1>Anästhesie <span>BOX</span></h1><small>Anästhesiepflege</small></div><button id="size" aria-label="Größere Schrift" aria-pressed="false">Aa +</button></div></header>
+<main><input id="query" type="search" aria-label="PDFs und Themen suchen" placeholder="PDF oder Fachbereich suchen">
+<div id="importer"><label>Privaten PDF-Katalog auf diesem Gerät öffnen<input id="picker" type="file" accept=".html,text/html"></label></div><p id="status" role="status"></p><div id="library"></div>
+<p id="empty" hidden>Keine passenden Dokumente gefunden.</p><footer>Die PDFs öffnen in der Google-Drive-Einzelansicht. Für die klinische Arbeit gelten die freigegebenen SOPs.</footer></main>
+<script type="application/json" id="catalog">{}</script>
 <script>
-const groups=[["Die ersten Tage","Pocket Guide Einleitung"],["Da Vinci","Gefäßchirurgie","Viszeralchirurgie","Unfallchirurgie","Neurochirurgie","Plastische Chirurgie","HNO","MKG","Augenchirurgie","Urologie","Aufwachraum","Weitere Bereiche"],["Medikamente","Atemweg","Notfall","Kinderanästhesie","Blut & Gerinnung","Regionalanästhesie","Ein- und Ausleitung","Geräte & Handbücher","Einarbeitung Pflege","Einarbeitung Ärzte"]];
-const chapters=[['Willkommen im OP','Ansprechpartner und Dienstzeiten','OP-Bereiche und Team','Aufgaben im OP','Sieben Wochen im Fachkurs','Arbeitsplatz und Lernmaterial'],['Vorbereitung der Einleitung','Hygiene','Material und Venenzugänge','Medikamente und hausinterne Standards','Notfallbereitschaft']];
-const dialog=document.querySelector('dialog'),query=document.querySelector('#query');
-const sections=[...document.querySelectorAll('section')];
-const norm=s=>s.toLowerCase().replaceAll('ä','ae').replaceAll('ö','oe').replaceAll('ü','ue').replaceAll('ß','ss');
-groups.forEach((names,g)=>names.forEach((name,i)=>{
- const link=name==='Medikamente',item=document.createElement(link?'a':'button');
- item.textContent=name;item.dataset.search=norm([name,...(g===0?chapters[i]:[]),g===1?'Saalstandards Pflegestandards SOP 2027':'',name==='Aufwachraum'?'AWR':'',link?'Pharmakologie Narkose-Set':''].join(' '));
- if(link)item.href='https://fkt-anaesthesie-bwk-ulm.nessi1976.chatgpt.site';
- else item.onclick=()=>{
- dialog.querySelector('h2').textContent=name;
- dialog.querySelector('p').textContent=g===0?'Kapitelübersicht des digitalen Flyers. Die interne Fassung ist in dieser Vorschau ausgeblendet.':'Für diesen Bereich ist in der Vorschau noch kein Dokument verknüpft.';
- dialog.querySelector('ul').replaceChildren(...(g===0?chapters[i]:[]).map(t=>{const li=document.createElement('li');li.textContent=t;return li}));
- dialog.showModal()};
- sections[g].append(item)
-}));
-query.oninput=()=>{let n=0;sections.forEach((s,i)=>{for(const el of s.children){el.hidden=!el.dataset.search.includes(norm(query.value.trim()));if(!el.hidden)n++}s.hidden=!s.querySelector(':not([hidden])');if(i)s.previousElementSibling.hidden=s.hidden});document.querySelector('#empty').hidden=n!==0};
+const groups=[["Die ersten Tage","Pocket Guide Einleitung"],["Da Vinci","Gefäßchirurgie","Viszeralchirurgie","Unfallchirurgie","Neurochirurgie","Plastische Chirurgie","HNO","MKG","Augenchirurgie","Urologie","Aufwachraum"],["Medikamente","Atemweg","Notfall","Kinderanästhesie","Blut & Gerinnung","Regionalanästhesie","Ein- und Ausleitung","Geräte & Handbücher","AWR – weitere SOPs","Einarbeitung Pflege","Einarbeitung Ärzte"]];
+const titles=['','Saal- und Pflegestandards 2027','Medikamente & Fachwissen'];
+const med='https://fkt-anaesthesie-bwk-ulm.nessi1976.chatgpt.site';
+const $=id=>document.getElementById(id);
+let data=JSON.parse($('catalog').textContent);
+const norm=s=>s.toLowerCase().normalize('NFC').replaceAll('ä','ae').replaceAll('ö','oe').replaceAll('ü','ue').replaceAll('ß','ss');
+function link(name,url){let a=document.createElement('a');a.textContent=name;a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
+function show(){
+ const q=norm($('query').value.trim()),root=$('library');root.replaceChildren();
+ const count=Object.values(data).flat().length;
+ $('status').textContent=count?count+' PDFs · Stand 20.12.2026':'Die internen PDF-Links sind in der privaten HTML-Datei enthalten. Wähle sie oben aus. Sie wird nur lokal gelesen.';
+ groups.forEach((names,g)=>{
+ const s=document.createElement('section');s.id=['start','rooms','topics'][g];
+ names.forEach(name=>{
+ const match=norm(name+' '+titles[g]+(name==='Aufwachraum'?' AWR':'')+(name==='Unfallchirurgie'?' Trauma':'')).includes(q);
+ if(name==='Medikamente'){if(match)s.append(link(name,med));return}
+ const docs=(data[name]||[]).filter(([title])=>match||norm(title).includes(q));if(!docs.length){if(match&&!data[name]){const btn=document.createElement('button');btn.textContent=name;btn.onclick=()=>{$('status').textContent='Für '+name+' den privaten PDF-Katalog auswählen.';$('picker').click()};s.append(btn)}return;}
+ const pdf=([t,id],label)=>link(label,'https://drive.google.com/file/d/'+id+'/preview');
+ if(docs.length===1){s.append(pdf(docs[0],q?name+' · '+docs[0][0]:name));return}
+ const d=document.createElement('details'),head=document.createElement('summary');head.textContent=name+' ('+docs.length+')';d.append(head);d.open=!!q;
+ for(const doc of docs)d.append(pdf(doc,doc[0]));s.append(d)
+ });
+ if(s.childElementCount){if(g){const h=document.createElement('h2');h.textContent=titles[g];root.append(h)}root.append(s)}
+ });$('empty').hidden=!!root.childElementCount
+}
+$('query').oninput=show;
+$('picker').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{if(file.size>2000000)throw Error();const raw=(await file.text()).split('<script type="application/json" id="catalog">')[1].split('<'+'/script>')[0];const obj=JSON.parse(raw);
+ if(!Object.keys(obj).length||!Object.entries(obj).every(([key,v])=>groups.flat().includes(key)&&Array.isArray(v)&&v.every(r=>Array.isArray(r)&&typeof r[0]==='string'&&typeof r[1]==='string'&&/^[a-zA-Z0-9_-]{10,120}$/.test(r[1]))))throw Error();
+ data=obj;$('query').value='';show()
+ }catch{$('status').textContent='Bitte die HTML-Datei mit dem PDF-Katalog auswählen.'}
+};
+$('importer').hidden=!!Object.keys(data).length;
 document.querySelector('#size').onclick=function(){const big=this.getAttribute('aria-pressed')!=='true';this.setAttribute('aria-pressed',String(big));this.textContent=big?'Aa −':'Aa +';document.documentElement.style.fontSize=big?'125%':'';document.body.style.fontSize=big?'1rem':''};
+
+show();
 </script></body></html>
